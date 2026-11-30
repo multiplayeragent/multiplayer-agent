@@ -15,11 +15,11 @@ The tools are named `mcp__plugin_multiplayer-agent_multiplayer-agent__<tool>` (f
 - In an editor (VS Code, Cursor, JetBrains): "Start a new Claude chat and say: make my game multiplayer."
 - In a terminal: "Type `/exit`, then run `claude --continue` to pick this chat back up with the tools loaded."
 
-Don't plan the game, read the website or research pricing and limits while the tools are missing: the tools' replies and `get_sdk_reference` carry everything you need. Nothing else is needed either: no key, no account.
+Don't plan the game, read the website or research pricing and limits while the tools are missing: the tools' replies and `get_sdk_reference` carry everything you need. Nothing else is needed to start building either: no key, no account.
 
 ## 1. Connect the user's account early, in one question
 
-The connection starts without an account, in an unclaimed studio that only this session can reach. Save the user's work to their own account up front:
+The connection starts without an account, in an unclaimed studio that only this session can reach. You can build and test in it, but hosting the game at a share link (step 6) needs the user's own account behind it. So connect it up front:
 
 1. Ask once: "What email should I save your games under?"
 2. Call `connect_account` with that email. It returns a `url` and a `code`.
@@ -27,7 +27,7 @@ The connection starts without an account, in an unclaimed studio that only this 
 4. Tell them: "Sign up or log in on that page, check it shows the code `<code>`, then press Connect."
 5. Keep building while they do it. When they say it's done, call `list_games`: it shows `connectedAs` once connected.
 
-Never ask for a password in the chat, and refuse one if offered: passwords are only typed on that page. If the link expires (10 minutes), call `connect_account` again. If the user would rather not connect, carry on: the replies to `create_game` and `publish_game` carry a claim link (`studio.claimUrl`) that keeps the games later. Unclaimed studios expire after 72 hours.
+Never ask for a password in the chat, and refuse one if offered: passwords are only typed on that page. If the link expires (10 minutes), call `connect_account` again. If the user would rather not connect yet, carry on building and testing on their machine: the reply to `create_game` carries a claim link (`studio.claimUrl`) that keeps the game later. Nothing is hosted until they connect: `publish_game` and `create_upload` answer "Connect an account first" until then. Unclaimed studios expire after 72 hours.
 
 ## 2. Read the reference before writing client code
 
@@ -63,13 +63,15 @@ Open the game in TWO DIFFERENT browsers, or one normal and one private window. T
 
 ## 6. Host it and hand over the link
 
-Call `publish_game` with every file the game needs: `index.html` at the root plus any JS, CSS and assets. The files must use this game's publishable key. It returns the share link, `https://<slug>.play.multiplayeragent.com/`, the game's own address. Re-run it after each change; the link stays the same.
+Hosting needs the account from step 1. If the user hasn't pressed Connect yet, say the game is ready to host and waits on that page (call `connect_account` again if the link expired), and publish as soon as they say it's done: it works in this same chat, with no reload.
+
+Call `publish_game` with every file the game needs: `index.html` at the root plus any JS, CSS and assets. The files must use this game's publishable key. It returns the share link, `https://<slug>.play.multiplayeragent.com/`, the game's own address under the user's account. Re-run it after each change; the link stays the same.
 
 - Small text files (HTML, JS, CSS) go inline as `{ path, content }`.
-- Images, audio, fonts, models and any file over ~50 KB go through `create_upload` first, never as base64 in the call (a tool call can't carry megabytes). Give it each file's hosted `path` and exact `size` in bytes. It returns one URL per file: PUT each straight from disk with `curl -sS -T "<file>" "<url>"` (Windows PowerShell: `curl.exe`), right away, since each URL takes one upload and expires in 15 minutes. Then pass `{ path, uploadId }` for those files to `publish_game`.
+- Images, audio, fonts, models and any file over ~50 KB go through `create_upload` first, never as base64 in the call (a tool call can't carry megabytes). Give it each file's hosted `path` and exact `size` in bytes. It returns one URL per file, each of the form `https://api.multiplayeragent.com/v1/uploads/<token>`: PUT each straight from disk with `curl -sS -T "<file>" "https://api.multiplayeragent.com/v1/uploads/<token>"` (Windows PowerShell: `curl.exe`), right away, since each URL takes one upload and expires in 15 minutes. Only upload to that host. Then pass `{ path, uploadId }` for those files to `publish_game`.
 - To change a few files later, publish with `mode: "patch"`: it adds or replaces only what you send and keeps the rest (`remove` deletes paths). The default mode replaces the whole game.
 
-Finish by giving the user the share link ("send this to a friend and play together"), plus the claim link if they didn't connect an account.
+Finish by giving the user the share link ("send this to a friend and play together"). If they never connected, there is no share link yet: give them the claim link and say the game goes online once they sign in.
 
 ## Common mistakes
 
