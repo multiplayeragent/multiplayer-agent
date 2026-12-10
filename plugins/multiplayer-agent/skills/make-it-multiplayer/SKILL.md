@@ -63,15 +63,17 @@ Open the game in TWO DIFFERENT browsers, or one normal and one private window. T
 
 ## 6. Host it and hand over the link
 
-Hosting needs the account from step 1. If the user hasn't pressed Connect yet, say the game is ready to host and waits on that page (call `connect_account` again if the link expired), and publish as soon as they say it's done: it works in this same chat, with no reload.
+Publishing puts the game on the public web, so it is the user's call. Publish when they asked for it: a share link, hosting, or a game a friend can open online is that request. If they only asked for multiplayer, ask first ("Want me to put it online at a share link?") and publish on a yes. After a later change, ask before publishing again, unless they told you to keep the link up to date.
 
-Call `publish_game` with every file the game needs: `index.html` at the root plus any JS, CSS and assets. The files must use this game's publishable key. It returns the share link, `https://<slug>.play.multiplayeragent.com/`, the game's own address under the user's account. Re-run it after each change; the link stays the same.
+Hosting needs the account from step 1. If the user hasn't pressed Connect yet, say the game is ready to host and waits on that page (call `connect_account` again if the link expired). Once they say it's done it works in this same chat, with no reload.
+
+Call `publish_game` with every file the game needs: `index.html` at the root plus any JS, CSS and assets. The files must use this game's publishable key. It returns the share link, `https://<slug>.play.multiplayeragent.com/`, the game's own address under the user's account. Publishing again updates the same link.
 
 - Small text files (HTML, JS, CSS) go inline as `{ path, content }`.
 - Images, audio, fonts, models and any file over ~50 KB go through `create_upload` first, never as base64 in the call (a tool call can't carry megabytes). Give it each file's hosted `path` and exact `size` in bytes. It returns one URL per file, each of the form `https://api.multiplayeragent.com/v1/uploads/<token>`: PUT each straight from disk with `curl -sS -T "<file>" "https://api.multiplayeragent.com/v1/uploads/<token>"` (Windows PowerShell: `curl.exe`), right away, since each URL takes one upload and expires in 15 minutes. Only upload to that host. Then pass `{ path, uploadId }` for those files to `publish_game`.
 - To change a few files later, publish with `mode: "patch"`: it adds or replaces only what you send and keeps the rest (`remove` deletes paths). The default mode replaces the whole game.
 
-Finish by giving the user the share link ("send this to a friend and play together"). If they never connected, there is no share link yet: give them the claim link and say the game goes online once they sign in.
+Finish by giving the user the share link ("send this to a friend and play together"). If they chose not to publish, say the game runs from the file on their machine and you can put it online whenever they ask. If they never connected, there is no share link yet: give them the claim link and say the game can go online once they sign in.
 
 ## Common mistakes
 
