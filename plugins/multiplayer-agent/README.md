@@ -4,16 +4,9 @@ Make any browser game multiplayer from Claude Code, and host it at a share link 
 
 No account or key is needed to start building. Claude asks for your email and opens a page where you sign up or log in (your password is typed on the website, never in the chat), so your games are saved to your own account. Hosting a game at a share link needs that free account: nothing goes online until you have signed in.
 
-## Install
+## Getting started
 
-Type these in Claude Code:
-
-```
-/plugin marketplace add multiplayeragent/multiplayer-agent
-/plugin install multiplayer-agent@multiplayer-agent
-```
-
-Then start a **new chat** (in the terminal: `/exit`, then `claude --continue`): a plugin's tools load when a session starts, so they won't appear in the chat you installed from. In the new chat, ask Claude something like "build me a multiplayer snake game" or "make this game multiplayer".
+Add the plugin from the Claude plugin directory, then start a **new chat**: a plugin's tools load when a chat starts, so they won't appear in the chat you added it from. In the new chat, ask Claude something like "build me a multiplayer snake game" or "make this game multiplayer".
 
 ## What it includes
 

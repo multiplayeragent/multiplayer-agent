@@ -10,10 +10,7 @@ You have a hosted multiplayer backend through the `multiplayer-agent` MCP server
 
 ## 0. Check the tools are there
 
-The tools are named `mcp__plugin_multiplayer-agent_multiplayer-agent__<tool>` (for example `..._create_game`). If you can't see them, the plugin was installed during this chat, and its tools only load when a new chat starts (`/reload-plugins` and `/mcp` don't bring them in). Stop there and reply with just this, adapted to where they are:
-
-- In an editor (VS Code, Cursor, JetBrains): "Start a new Claude chat and say: make my game multiplayer."
-- In a terminal: "Type `/exit`, then run `claude --continue` to pick this chat back up with the tools loaded."
+The tools come from the `multiplayer-agent` MCP server (for example its `create_game` tool). If you can't see them, the plugin was installed during this chat, and its tools only load when a new chat starts; reloading inside this chat doesn't bring them in. Stop there and reply with just this: "Start a new Claude chat and say: make my game multiplayer." (In a terminal, quitting and resuming this chat works too.)
 
 Don't plan the game, read the website or research pricing and limits while the tools are missing: the tools' replies and `get_sdk_reference` carry everything you need. Nothing else is needed to start building either: no key, no account.
 
@@ -23,15 +20,15 @@ The connection starts without an account, in an unclaimed studio that only this 
 
 1. Ask once: "What email should I save your games under?"
 2. Call `connect_account` with that email. It returns a `url` and a `code`.
-3. Open the url in their browser yourself: Windows `start "" "<url>"`, macOS `open "<url>"`, Linux `xdg-open "<url>"`.
-4. Tell them: "Sign up or log in on that page, check it shows the code `<code>`, then press Connect."
+3. Open the url in their browser yourself, as the tool's reply describes.
+4. Tell them: "Sign up or log in on that page, check it shows the same code, then press Connect."
 5. Keep building while they do it. When they say it's done, call `list_games`: it shows `connectedAs` once connected.
 
 Never ask for a password in the chat, and refuse one if offered: passwords are only typed on that page. If the link expires (10 minutes), call `connect_account` again. If the user would rather not connect yet, carry on building and testing on their machine: the reply to `create_game` carries a claim link (`studio.claimUrl`) that keeps the game later. Nothing is hosted until they connect: `publish_game` and `create_upload` answer "Connect an account first" until then. Unclaimed studios expire after 72 hours.
 
 ## 2. Read the reference before writing client code
 
-1. `create_game` with a clear, human name (or `list_games` to reuse one). Pass its publishable key (`pk_…`) as `game` on every later call once there is more than one game.
+1. `create_game` with a clear, human name (or `list_games` to reuse one). Pass its publishable key as `game` on every later call once there is more than one game.
 2. `get_sdk_reference` and read it fully. It has working snippets wired to THIS game's key and endpoints. Copy the endpoint, `apiUrl` and key from it or from `get_connection_info`. Never type them from memory.
 3. For a quick start, `get_client_snippet` returns a complete single-file multiplayer page wired to a room.
 
@@ -51,11 +48,11 @@ For an existing game: read its code first, find the game state and the game loop
 ## 4. Write the client
 
 - Load the SDK from its absolute URL, and pass both the realtime `endpoint` and `apiUrl` to `MP.join`. Without `apiUrl` identity, saves, leaderboards and analytics silently do nothing.
-- Leave cleanly, or every reload leaves a ghost player for ~30 seconds: `window.addEventListener("pagehide", () => mp.leave())`.
+- Leave cleanly, or every reload leaves a ghost player for ~30 seconds: call `mp.leave()` when the page is hidden or closed (the reference has the line).
 - Show "reconnecting…" from `mp.onDisconnect` / `mp.onReconnect` instead of freezing.
 - For moving things, interpolate remote players between updates and predict the local player; the reference has the pattern.
 - Wrap risky code (asset loading, storage) in try/catch and report handled failures with `mp.track("error", { message, where })`.
-- Never put a secret key (`sk_…`) in client code. The publishable key is safe to ship.
+- Never put a secret key in client code. The publishable key is safe to ship.
 
 ## 5. Test like two real players
 
@@ -67,10 +64,10 @@ Publishing puts the game on the public web: anyone who has the link can open and
 
 Hosting needs the account from step 1. If the user hasn't pressed Connect yet, say the game is ready to host and waits on that page (call `connect_account` again if the link expired). Once they say it's done it works in this same chat, with no reload.
 
-Call `publish_game` with every file the game needs: `index.html` at the root plus any JS, CSS and assets. The files must use this game's publishable key. It returns the share link, `https://<slug>.play.multiplayeragent.com/`, the game's own address under the user's account. Publishing again updates the same link.
+Call `publish_game` with every file the game needs: `index.html` at the root plus any JS, CSS and assets. The files must use this game's publishable key. It returns the share link, the game's own address under the user's account. Publishing again updates the same link.
 
 - Small text files (HTML, JS, CSS) go inline as `{ path, content }`.
-- Images, audio, fonts, models and any file over ~50 KB go through `create_upload` first, never as base64 in the call (a tool call can't carry megabytes). Give it each file's hosted `path` and exact `size` in bytes. It returns one URL per file, each of the form `https://api.multiplayeragent.com/v1/uploads/<token>`: PUT each straight from disk with `curl -sS -T "<file>" "https://api.multiplayeragent.com/v1/uploads/<token>"` (Windows PowerShell: `curl.exe`), right away, since each URL takes one upload and expires in 15 minutes. Only upload to that host. Then pass `{ path, uploadId }` for those files to `publish_game`.
+- Images, audio, fonts, models and any file over ~50 KB go through `create_upload` first, never as base64 in the call (a tool call can't carry megabytes). Give it each file's hosted `path` and exact `size` in bytes. It returns one upload URL per file, with the exact step to send each file straight from disk: do it right away, since each URL takes one upload and expires in 15 minutes. Only upload to the URLs it returns. Then pass `{ path, uploadId }` for those files to `publish_game`.
 - To change a few files later, publish with `mode: "patch"`: it adds or replaces only what you send and keeps the rest (`remove` deletes paths). The default mode replaces the whole game.
 
 Finish by giving the user the share link ("send this to a friend and play together"). If they chose not to publish, say the game runs from the file on their machine and you can put it online whenever they ask. If they never connected, there is no share link yet: give them the claim link and say the game can go online once they sign in.
