@@ -48,7 +48,7 @@ For an existing game, read its code first and change as little as possible. Loca
 
 ## 5. Host it and hand over the link
 
-The game can't run inside a chat preview or sandbox (WebSockets are blocked there), so a share link is how the user plays it. Publishing puts the game on the public web, so it is the user's call: publish when they asked for a link, hosting, or a game a friend can open online. If they only asked for multiplayer, ask first ("Want me to put it online at a share link?") and publish on a yes. After a later change, ask before publishing again, unless they told you to keep the link up to date.
+The game can't run inside a chat preview or sandbox (WebSockets are blocked there), so a share link is how the user plays it. Publishing puts the game on the public web: anyone who has the link can open and play it. So never publish without asking. Before calling `publish_game`, tell the user that and ask ("Want me to put it online at a share link? Anyone with the link will be able to play it."). Publish only on a yes, or when the user has plainly told you to publish or host it. Until then, keep testing on their machine. After a later change, ask again before republishing, unless they told you to keep the link up to date.
 
 Call `publish_game` with every file the game needs, `index.html` at the root. It returns the share link, `https://<slug>.play.multiplayeragent.com/`. Publishing again updates the same link.
 

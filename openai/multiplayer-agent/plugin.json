@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "multiplayer-agent",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Make a browser game multiplayer and host it at a share link: rooms, shared real-time state, player identity, saved progress and leaderboards from a hosted backend. No account or key needed to start.",
   "author": { "name": "Multiplayer Agent", "url": "https://multiplayeragent.com" },
   "homepage": "https://multiplayeragent.com/mcp",

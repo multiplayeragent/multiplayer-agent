@@ -1,6 +1,6 @@
 {
   "name": "multiplayer-agent",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Make any browser game multiplayer and host it at a share link: rooms, shared state, player identity and leaderboards from a hosted backend. No account needed to start building; a free account to host the game.",
   "author": {
     "name": "Multiplayer Agent",
